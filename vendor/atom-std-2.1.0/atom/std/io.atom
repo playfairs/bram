@@ -1,0 +1,2 @@
+pub fn print(value: str) -> i32;
+pub fn println(value: str) -> i32;

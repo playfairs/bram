@@ -1,0 +1,10 @@
+[package]
+name = "atom-atr"
+version = "2.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Atom Runtime"
+
+[lib]
+name = "atr"
+crate-type = ["rlib", "staticlib"]

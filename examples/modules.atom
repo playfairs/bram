@@ -1,0 +1,11 @@
+import helpers;
+import std.io;
+
+fn main() -> i32 {
+    if helpers.twice(21) == 42 && true {
+        io.println("modules work");
+        return 0;
+    } else {
+        return 1;
+    }
+}

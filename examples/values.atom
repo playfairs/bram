@@ -1,0 +1,22 @@
+import std.io;
+import std.strings;
+
+struct Point { x: i32, y: i32 }
+enum Color { Red, Blue }
+
+fn shift(p: Point) -> Point {
+    return Point { x: p.x + 2, y: p.y };
+}
+
+fn main() -> i32 {
+    let points: [Point; 2] = [Point { x: 1, y: 2 }, shift(Point { x: 3, y: 4 })];
+    let p = points[1];
+    let color = Color.Blue;
+    let text = "hello";
+    if color == Color.Blue && p.x == 5 && strings.length(text) == 5 {
+        io.println(text);
+        return 0;
+    } else {
+        return 1;
+    }
+}

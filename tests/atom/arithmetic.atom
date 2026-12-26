@@ -1,0 +1,7 @@
+fn test_add() -> bool {
+    return 2 + 3 == 5;
+}
+
+fn test_division() -> bool {
+    return -7 / 2 == -3;
+}

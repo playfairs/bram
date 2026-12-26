@@ -1,0 +1,13 @@
+tasks:
+    build:
+        run: nox build
+    release:
+        run: nox build --release
+    check:
+        run: cargo check --locked
+    test:
+        run: cargo test --locked
+    fmt:
+        run: cargo fmt
+    package:
+        run: nox install --release --prefix build/package

@@ -1,0 +1,11 @@
+import std.args;
+import std.io;
+
+fn main() -> i32 {
+    let mut i = 0;
+    while i < args.count() {
+        io.println(args.get(i));
+        i += 1;
+    }
+    return 0;
+}

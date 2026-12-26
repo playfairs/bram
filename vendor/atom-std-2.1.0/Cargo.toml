@@ -1,0 +1,13 @@
+[package]
+name = "atom-std"
+version = "2.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Atom standard library services"
+
+[dependencies]
+atom-atr = { version = "=2.1.0", path = "../atom-atr-2.1.0" }
+
+[lib]
+name = "atom_std"
+crate-type = ["rlib", "staticlib"]

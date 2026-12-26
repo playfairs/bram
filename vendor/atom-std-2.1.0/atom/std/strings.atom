@@ -1,0 +1,2 @@
+pub fn length(value: str) -> i32;
+pub fn equal(left: str, right: str) -> bool;

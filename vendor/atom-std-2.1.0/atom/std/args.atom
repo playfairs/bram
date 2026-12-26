@@ -1,0 +1,2 @@
+pub fn count() -> i32;
+pub fn get(index: i32) -> str;

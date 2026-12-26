@@ -1,0 +1,6 @@
+[package]
+name = "atom-air"
+version = "2.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Atomic Intermediate Representation"

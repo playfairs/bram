@@ -1,0 +1,6 @@
+/target
+/result
+/result-*
+/nox.state
+/build
+.DS_Store

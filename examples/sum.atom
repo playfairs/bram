@@ -1,0 +1,21 @@
+import std.io;
+import std.math;
+
+fn add(a: i32, b: i32) -> i32 {
+    return a + b;
+}
+
+fn main() -> i32 {
+    let mut total: i32 = 0;
+    let mut n: i32 = 0;
+    while n < 5 {
+        total = add(total, n);
+        n += 1;
+    }
+    if math.max(total, 4) == 10 {
+        io.println("sum is ten");
+        return 0;
+    } else {
+        return 1;
+    }
+}
