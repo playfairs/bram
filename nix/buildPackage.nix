@@ -5,7 +5,7 @@
 }:
 pkgs.rustPlatform.buildRustPackage {
   pname = "bram";
-  version = "2.1.0";
+  version = builtins.replaceStrings [ "\n" ] [ "" ] (builtins.readFile ../VERSION);
   inherit src;
   cargoLock.lockFile = ../Cargo.lock;
   nativeBuildInputs = [
