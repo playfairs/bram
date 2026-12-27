@@ -288,7 +288,7 @@ fn developer_commands() {
     );
     assert!(bram(&["doc".as_ref(), file.as_os_str()]).status.success());
     let out = bram(&["emit-bytecode".as_ref(), file.as_os_str()]);
-    assert!(String::from_utf8_lossy(&out.stdout).contains("Return"));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("return"));
 }
 
 #[test]
@@ -379,7 +379,7 @@ fn project_commands() {
     assert!(run(&["inspect", "library.atom"]).status.success());
     let inspection = run(&["inspect", "main.atom"]);
     assert!(inspection.status.success());
-    assert!(String::from_utf8_lossy(&inspection.stdout).contains("Function"));
+    assert!(String::from_utf8_lossy(&inspection.stdout).contains("fn main()"));
 }
 
 #[test]
@@ -427,5 +427,15 @@ fn argument_bounds_match() {
         None,
         255,
         "",
+    );
+}
+
+#[test]
+fn prints_version_from_version_file() {
+    let out = bram(&["version".as_ref()]);
+    assert!(out.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).trim(),
+        format!("Bram {}", include_str!("../VERSION").trim())
     );
 }

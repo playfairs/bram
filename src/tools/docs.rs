@@ -1,6 +1,6 @@
 use atom_air::{Module, Shape, Type};
 
-fn type_name(ty: Type, module: &Module) -> String {
+pub(super) fn type_name(ty: Type, module: &Module) -> String {
     match ty {
         Type::I32 => "i32".into(),
         Type::Bool => "bool".into(),

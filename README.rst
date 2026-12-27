@@ -78,6 +78,38 @@ file, fmt and doc use main.atom or src/main.atom. ``bram clean FILE``
 removes an unchanged recorded build artifact. Use the same ``-o PATH``
 when cleaning a custom output.
 
+Shell completion
+----------------
+
+Bram completes commands, options, Atom files and the host target in zsh,
+bash and fish. Nix packages install completion files under ``share``.
+
+For the current bash session, run::
+
+   source <(bram completions bash)
+
+For the current fish session, run::
+
+   bram completions fish | source
+
+For zsh, place the generated file in a directory on ``fpath`` before
+running ``compinit``::
+
+   mkdir -p ~/.local/share/zsh/site-functions
+   bram completions zsh > ~/.local/share/zsh/site-functions/_bram
+
+Add these lines to your zsh configuration before ``compinit`` if that
+directory is not already on ``fpath``::
+
+   fpath=(~/.local/share/zsh/site-functions $fpath)
+   autoload -Uz compinit
+   compinit
+
+Use ``bram help COMMAND`` for command help. ``bram inspect FILE`` and
+``bram emit-air FILE`` show a compact representation. Pass ``--raw`` to
+display the Rust debug representation. Bytecode output uses instruction
+addresses and the same value notation.
+
 Development
 -----------
 
@@ -85,6 +117,9 @@ Nox uses Cargo for Rust targets. The noxfile provides build, release,
 check, test, formatting and package tasks. The Nix flake builds and
 tests the project independently. See ``docs/architecture.rst`` and
 ``docs/releases.rst`` for integration and dependency maintenance.
+The root ``VERSION`` file is the source of truth for Bram's version.
+After changing it, run ``cargo xtask sync-version`` to update Cargo and
+Nox package metadata. ``bram version`` reads the version at build time.
 
 Limitations
 -----------

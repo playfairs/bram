@@ -1,0 +1,15 @@
+_bram() {
+  local value description
+  local files=0
+  COMPREPLY=()
+  while IFS=$'\t' read -r value description; do
+    COMPREPLY+=("$value")
+    case "$description" in
+      Directory|"Atom source"|Path) files=1 ;;
+    esac
+  done < <(command bram __complete -- "${COMP_WORDS[@]:1:COMP_CWORD}")
+  if (( files )); then
+    compopt -o filenames
+  fi
+}
+complete -F _bram bram

@@ -1,0 +1,6 @@
+function __bram_complete
+    set -l words (commandline -opc)
+    set -l current (commandline -ct)
+    command bram __complete -- $words[2..] "$current"
+end
+complete -c bram -f -a '(__bram_complete)'

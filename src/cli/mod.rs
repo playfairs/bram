@@ -1,4 +1,6 @@
+mod catalog;
 mod commands;
+mod completion;
 mod help;
 mod options;
 
@@ -15,6 +17,42 @@ pub fn run() -> Result<i32, String> {
         help::show();
         return Ok(0);
     };
+    if command == "__complete" {
+        if args.as_slice().first().is_some_and(|arg| arg == "--") {
+            args.next();
+        }
+        completion::print(args.as_slice());
+        return Ok(0);
+    }
+    if catalog::find(&command).is_some()
+        && args
+            .clone()
+            .take_while(|arg| arg != "--")
+            .any(|arg| matches!(arg.as_str(), "-h" | "--help"))
+    {
+        help::command(&command)?;
+        return Ok(0);
+    }
+    if command == "completions" {
+        let shell = args
+            .next()
+            .ok_or("usage: bram completions <zsh|bash|fish>")?;
+        if args.next().is_some() {
+            return Err("usage: bram completions <zsh|bash|fish>".into());
+        }
+        print!("{}", completion::script(&shell)?);
+        return Ok(0);
+    }
+    if command == "help" {
+        if let Some(name) = args.next() {
+            if matches!(name.as_str(), "-h" | "--help") {
+                help::show();
+                return Ok(0);
+            }
+            catalog::find(&name).ok_or_else(|| catalog::unknown_command(&name))?;
+            return help::command(&name).map(|()| 0);
+        }
+    }
     if args.len() == 0 && command == "test" {
         return commands::test::discover();
     }
@@ -33,7 +71,7 @@ pub fn run() -> Result<i32, String> {
     }
     match command.as_str() {
         "version" | "--version" => {
-            println!("Bram 2.1.0");
+            println!("Bram {}", env!("BRAM_VERSION"));
             return Ok(0);
         }
         "targets" => {
@@ -48,12 +86,13 @@ pub fn run() -> Result<i32, String> {
         "clean" => return commands::clean::run(args),
         "build" | "compile" | "run" | "check" | "inspect" | "emit-air" | "emit-bytecode"
         | "test" | "doc" => {}
-        _ => return Err(format!("unknown command '{command}'")),
+        _ => return Err(catalog::unknown_command(&command)),
     }
     let options::Options {
         paths,
         output,
         optimize,
+        raw,
         program_args,
     } = options::parse(&command, args)?;
     let sources = project::load(&paths)?;
@@ -79,7 +118,11 @@ pub fn run() -> Result<i32, String> {
         return Ok(0);
     }
     if matches!(command.as_str(), "inspect" | "emit-air") {
-        println!("{module:#?}");
+        if raw {
+            println!("{module:#?}");
+        } else {
+            print!("{}", tools::format_air(&module));
+        }
         return Ok(0);
     }
     let main = module

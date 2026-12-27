@@ -1,0 +1,22 @@
+#compdef bram
+local -a args values descriptions dirs
+local value description
+local -i i
+for (( i = 2; i < CURRENT; i++ )); do
+  args+=("${(Q)words[i]}")
+done
+args+=("${(Q)PREFIX}")
+while IFS=$'\t' read -r value description; do
+  if [[ $description == Directory ]]; then
+    dirs+=("$value")
+  else
+    values+=("$value")
+    descriptions+=("$value  $description")
+  fi
+done < <(command bram __complete -- "${args[@]}")
+if (( ${#values} )); then
+  compadd -d descriptions -- "${values[@]}"
+fi
+if (( ${#dirs} )); then
+  compadd -S '' -- "${dirs[@]}"
+fi

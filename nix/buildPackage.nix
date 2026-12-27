@@ -28,6 +28,10 @@ pkgs.rustPlatform.buildRustPackage {
     mkdir -p "$out/bin"
     cp build/release/bram/bram "$out/bin/bram"
     wrapProgram "$out/bin/bram" --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.stdenv.cc ]}
+    mkdir -p "$out/share/zsh/site-functions" "$out/share/bash-completion/completions" "$out/share/fish/vendor_completions.d"
+    "$out/bin/bram" completions zsh > "$out/share/zsh/site-functions/_bram"
+    "$out/bin/bram" completions bash > "$out/share/bash-completion/completions/bram"
+    "$out/bin/bram" completions fish > "$out/share/fish/vendor_completions.d/bram.fish"
     runHook postInstall
   '';
   meta.mainProgram = "bram";
