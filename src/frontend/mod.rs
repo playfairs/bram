@@ -64,6 +64,22 @@ pub fn compile(sources: &[(String, String)]) -> Result<Module, String> {
                         },
                     );
                 }
+                "std.process" => {
+                    imports.insert(
+                        "process.run".into(),
+                        Signature {
+                            params: vec![Type::Str, Type::Str, Type::Str],
+                            result: Type::I32,
+                        },
+                    );
+                    imports.insert(
+                        "process.shell".into(),
+                        Signature {
+                            params: vec![Type::Str, Type::Str],
+                            result: Type::I32,
+                        },
+                    );
+                }
                 "std.io" => {
                     for n in ["io.print", "io.println"] {
                         imports.insert(
@@ -108,8 +124,22 @@ pub fn compile(sources: &[(String, String)]) -> Result<Module, String> {
         }
     }
     let mut sigs = imports.clone();
-    for (_, prefix, _, funcs) in &decls {
+    for (path, prefix, _, funcs) in &decls {
         for d in funcs {
+            if d.body.is_none() {
+                let stem = std::path::Path::new(path)
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or(prefix.trim_end_matches('.'));
+                imports.insert(
+                    format!("{stem}.{}", d.name),
+                    Signature {
+                        params: d.params.iter().map(|p| p.1).collect(),
+                        result: d.result,
+                    },
+                );
+                continue;
+            }
             let name = format!("{prefix}{}", d.name);
             if sigs
                 .insert(
@@ -128,9 +158,12 @@ pub fn compile(sources: &[(String, String)]) -> Result<Module, String> {
     let mut functions = Vec::new();
     for (path, prefix, uses, funcs) in &decls {
         for d in funcs {
+            let Some(body) = &d.body else {
+                continue;
+            };
             let mut lower = || -> Result<Function, String> {
                 let mut l = Lower::new(d, &sigs, prefix, uses, &mut types)?;
-                l.body(&d.body)?;
+                l.body(body)?;
                 if l.blocks[l.current].exit.is_none() {
                     if d.result != Type::Void {
                         return Err("missing return".into());
@@ -214,9 +247,39 @@ mod tests {
         }
         .parse()
         .unwrap();
-        let Stmt::Ret(Some(Expr::Bin(Op::Add, _, rhs))) = &funcs[0].body[0] else {
+        let Some(body) = &funcs[0].body else {
+            panic!()
+        };
+        let Stmt::Ret(Some(Expr::Bin(Op::Add, _, rhs))) = &body[0] else {
             panic!()
         };
         assert!(matches!(rhs.as_ref(), Expr::Bin(Op::Mul, _, _)));
+    }
+
+    #[test]
+    fn parses_external_declaration() {
+        let tokens = lex("pub fn run(executable: str, argument: str) -> i32;").unwrap();
+        let (_, funcs) = Parser {
+            tokens,
+            pos: 0,
+            types: &mut Types::default(),
+        }
+        .parse()
+        .unwrap();
+        assert_eq!(funcs.len(), 1);
+        assert_eq!(funcs[0].name, "run");
+        assert!(funcs[0].body.is_none());
+    }
+
+    #[test]
+    fn compiles_external_declaration_as_import() {
+        let module = compile(&[(
+            "process.atom".into(),
+            "pub fn run(executable: str, argument: str, extra: str) -> i32;".into(),
+        )])
+        .unwrap();
+        let signature = module.imports.get("process.run").unwrap();
+        assert_eq!(signature.params, vec![Type::Str, Type::Str, Type::Str]);
+        assert_eq!(signature.result, Type::I32);
     }
 }

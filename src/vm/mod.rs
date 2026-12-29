@@ -71,8 +71,42 @@ pub fn tests(module: &Module) -> Result<i32, String> {
     Ok(i32::from(failed != 0))
 }
 
+fn type_name(ty: atom_air::Type, module: &Module) -> String {
+    match ty {
+        atom_air::Type::I32 => "i32".into(),
+        atom_air::Type::Bool => "bool".into(),
+        atom_air::Type::Str => "str".into(),
+        atom_air::Type::Void => "void".into(),
+        atom_air::Type::Enum(id) => format!("enum{id}"),
+        atom_air::Type::Aggregate(id) => match &module.shapes[id as usize] {
+            atom_air::Shape::Array(element, len) => {
+                format!("[{}; {len}]", type_name(*element, module))
+            }
+            atom_air::Shape::Struct(_) => format!("struct{id}"),
+        },
+    }
+}
+
 pub fn dump(module: &Module) -> String {
     let mut output = String::new();
+    let mut imports: Vec<_> = module.imports.iter().collect();
+    imports.sort_unstable_by_key(|(name, _)| *name);
+    for (name, sig) in imports {
+        let params = sig
+            .params
+            .iter()
+            .enumerate()
+            .map(|(index, ty)| format!("arg{index}: {}", type_name(*ty, module)))
+            .collect::<Vec<_>>()
+            .join(", ");
+        output.push_str(&format!(
+            "import {name}({params}) -> {}\n",
+            type_name(sig.result, module)
+        ));
+    }
+    if !output.is_empty() {
+        output.push('\n');
+    }
     for function in &module.functions {
         output.push_str(&format!("fn {}:\n", function.name));
         for (index, step) in bytecode::bytecode(function).iter().enumerate() {

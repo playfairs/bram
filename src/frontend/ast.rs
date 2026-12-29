@@ -30,5 +30,5 @@ pub(super) struct Decl {
     pub(super) col: usize,
     pub(super) params: Vec<(String, Type)>,
     pub(super) result: Type,
-    pub(super) body: Vec<Stmt>,
+    pub(super) body: Option<Vec<Stmt>>,
 }

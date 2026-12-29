@@ -378,13 +378,18 @@ impl Parser<'_> {
             }
             self.need("->")?;
             let result = self.ty()?;
+            let body = if self.eat(";") {
+                None
+            } else {
+                Some(self.block()?)
+            };
             funcs.push(Decl {
                 name,
                 line: location.line,
                 col: location.col,
                 params,
                 result,
-                body: self.block()?,
+                body,
             });
         }
         Ok((imports, funcs))
