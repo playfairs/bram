@@ -186,6 +186,40 @@ pub(super) fn emit(
                             "math.abs" => "atom_std_abs",
                             "args.count" => "atom_std_arg_count",
                             "args.get" => "atom_std_arg_get",
+                            "process.run" => {
+                                let executable = args[0];
+                                let executable_len =
+                                    b.ins().load(ptr, MemFlags::trusted(), executable, 0);
+                                let executable_data = b.ins().iadd_imm(executable, 8);
+                                let argument = args[1];
+                                let argument_len =
+                                    b.ins().load(ptr, MemFlags::trusted(), argument, 0);
+                                let argument_data = b.ins().iadd_imm(argument, 8);
+                                let extra = args[2];
+                                let extra_len = b.ins().load(ptr, MemFlags::trusted(), extra, 0);
+                                let extra_data = b.ins().iadd_imm(extra, 8);
+                                args = vec![
+                                    executable_data,
+                                    executable_len,
+                                    argument_data,
+                                    argument_len,
+                                    extra_data,
+                                    extra_len,
+                                ];
+                                "atom_std_process_run"
+                            }
+                            "process.shell" => {
+                                let command = args[0];
+                                let command_len =
+                                    b.ins().load(ptr, MemFlags::trusted(), command, 0);
+                                let command_data = b.ins().iadd_imm(command, 8);
+                                let argument = args[1];
+                                let argument_len =
+                                    b.ins().load(ptr, MemFlags::trusted(), argument, 0);
+                                let argument_data = b.ins().iadd_imm(argument, 8);
+                                args = vec![command_data, command_len, argument_data, argument_len];
+                                "atom_std_process_shell"
+                            }
                             _ => return Err(format!("unsupported import {name}")),
                         };
                         runtime[key]

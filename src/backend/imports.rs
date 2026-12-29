@@ -32,6 +32,16 @@ pub(super) fn declare(
         ("atom_std_abs", vec![ir::types::I32], ir::types::I32),
         ("atom_std_arg_count", vec![], ir::types::I32),
         ("atom_std_arg_get", vec![ir::types::I32], ptr),
+        (
+            "atom_std_process_run",
+            vec![ptr, ptr, ptr, ptr, ptr, ptr],
+            ir::types::I32,
+        ),
+        (
+            "atom_std_process_shell",
+            vec![ptr, ptr, ptr, ptr],
+            ir::types::I32,
+        ),
     ] {
         let mut sig = obj.make_signature();
         sig.params.extend(params.into_iter().map(ir::AbiParam::new));

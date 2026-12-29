@@ -43,6 +43,72 @@ pub fn equal(left: &str, right: &str) -> bool {
     left == right
 }
 
+pub fn process_run(executable: &str, argument: &str, extra: &str) -> i32 {
+    match std::process::Command::new(executable)
+        .arg(argument)
+        .arg(extra)
+        .status()
+    {
+        Ok(status) => i32::from(status.code().unwrap_or(1)),
+        Err(_) => 1,
+    }
+}
+
+pub fn process_shell(command: &str, argument: &str) -> i32 {
+    match std::process::Command::new("/bin/sh")
+        .arg("-c")
+        .arg(command)
+        .arg("bram-storage")
+        .arg(argument)
+        .status()
+    {
+        Ok(status) => i32::from(status.code().unwrap_or(1)),
+        Err(_) => 1,
+    }
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn atom_std_process_run(
+    executable: *const u8,
+    executable_len: usize,
+    argument: *const u8,
+    argument_len: usize,
+    extra: *const u8,
+    extra_len: usize,
+) -> i32 {
+    if executable.is_null() || argument.is_null() || extra.is_null() {
+        return 1;
+    }
+    let executable = unsafe {
+        std::str::from_utf8(std::slice::from_raw_parts(executable, executable_len)).unwrap_or("")
+    };
+    let argument = unsafe {
+        std::str::from_utf8(std::slice::from_raw_parts(argument, argument_len)).unwrap_or("")
+    };
+    let extra =
+        unsafe { std::str::from_utf8(std::slice::from_raw_parts(extra, extra_len)).unwrap_or("") };
+    process_run(executable, argument, extra)
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn atom_std_process_shell(
+    command: *const u8,
+    command_len: usize,
+    argument: *const u8,
+    argument_len: usize,
+) -> i32 {
+    if command.is_null() || argument.is_null() {
+        return 1;
+    }
+    let command = unsafe {
+        std::str::from_utf8(std::slice::from_raw_parts(command, command_len)).unwrap_or("")
+    };
+    let argument = unsafe {
+        std::str::from_utf8(std::slice::from_raw_parts(argument, argument_len)).unwrap_or("")
+    };
+    process_shell(command, argument)
+}
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn atom_std_equal(
     left: *const u8,

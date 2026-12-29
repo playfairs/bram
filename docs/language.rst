@@ -86,7 +86,9 @@ Modules
 An import such as import helpers; resolves helpers.atom or helpers.atm
 beside the entry file. Calls use helpers.name(...). Standard modules
 use import std.io;, import std.math;, import std.strings; and import std.args;.
-The strings module provides length and equal. Length counts UTF-8 bytes. Import names are checked
+The strings module provides length and equal. Length counts UTF-8 bytes. The process module
+provides run(executable, argument, extra) for fixed subprocess arguments and
+shell(command, argument) for positional shell execution. Import names are checked
 before lowering.
 
 The args module provides count() and get(index). Arguments exclude the

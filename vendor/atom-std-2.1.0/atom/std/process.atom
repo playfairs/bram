@@ -1,0 +1,2 @@
+pub fn run(executable: str, argument: str, extra: str) -> i32;
+pub fn shell(command: str, argument: str) -> i32;

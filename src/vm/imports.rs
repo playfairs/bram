@@ -10,6 +10,19 @@ pub(super) fn imported(
         ("args.get", [Value::Int(i)]) => atom_std::arg_get(program_args, *i)
             .map(|s| Value::Str(s.to_owned()))
             .ok_or_else(|| "argument index out of bounds".into()),
+        (
+            "process.run",
+            [
+                Value::Str(executable),
+                Value::Str(argument),
+                Value::Str(extra),
+            ],
+        ) => Ok(Value::Int(atom_std::process_run(
+            executable, argument, extra,
+        ))),
+        ("process.shell", [Value::Str(command), Value::Str(argument)]) => {
+            Ok(Value::Int(atom_std::process_shell(command, argument)))
+        }
         ("io.print" | "io.println", [Value::Str(s)]) => {
             Ok(Value::Int(atom_std::print(s, name == "io.println")))
         }
