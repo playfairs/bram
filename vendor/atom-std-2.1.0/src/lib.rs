@@ -54,12 +54,10 @@ pub fn process_run(executable: &str, argument: &str, extra: &str) -> i32 {
     }
 }
 
-pub fn process_shell(command: &str, argument: &str) -> i32 {
+pub fn process_shell(command: &str) -> i32 {
     match std::process::Command::new("/bin/sh")
         .arg("-c")
         .arg(command)
-        .arg("bram-storage")
-        .arg(argument)
         .status()
     {
         Ok(status) => i32::from(status.code().unwrap_or(1)),
@@ -91,22 +89,14 @@ pub unsafe extern "C" fn atom_std_process_run(
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn atom_std_process_shell(
-    command: *const u8,
-    command_len: usize,
-    argument: *const u8,
-    argument_len: usize,
-) -> i32 {
-    if command.is_null() || argument.is_null() {
+pub unsafe extern "C" fn atom_std_process_shell(command: *const u8, command_len: usize) -> i32 {
+    if command.is_null() {
         return 1;
     }
     let command = unsafe {
         std::str::from_utf8(std::slice::from_raw_parts(command, command_len)).unwrap_or("")
     };
-    let argument = unsafe {
-        std::str::from_utf8(std::slice::from_raw_parts(argument, argument_len)).unwrap_or("")
-    };
-    process_shell(command, argument)
+    process_shell(command)
 }
 
 #[unsafe(no_mangle)]

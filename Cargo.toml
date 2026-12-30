@@ -5,6 +5,14 @@ edition = "2024"
 license = "Apache-2.0"
 description = "Bram, The second generation Atomic Compiler."
 
+[[bin]]
+name = "bram"
+path = "src/main.rs"
+
+[[bin]]
+name = "atom"
+path = "src/main.rs"
+
 [dependencies]
 atom-air = { version = "=2.1.0", path = "vendor/atom-air-2.1.0" }
 atom-atr = { version = "=2.1.0", path = "vendor/atom-atr-2.1.0" }

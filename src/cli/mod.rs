@@ -5,7 +5,159 @@ mod help;
 mod options;
 
 use crate::{frontend, project, tools, vm};
-use std::{env, fs, path::Path};
+use std::{
+    env, fs,
+    io::{self, BufRead, Write},
+    path::Path,
+    process::Command,
+};
+
+fn run_shell(arguments: Vec<String>) -> Result<i32, String> {
+    if arguments.is_empty() {
+        let shell = env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into());
+        Command::new(shell).status()
+    } else {
+        let script = arguments.join(" ");
+        Command::new("/bin/sh").arg("-c").arg(script).status()
+    }
+    .map(|status| status.code().unwrap_or(1))
+    .map_err(|error| format!("failed to execute shell: {error}"))
+}
+
+fn execute_atom_source(source: &str, args: &[String]) -> Result<i32, String> {
+    let module = frontend::compile(&[("atom-shell.atom".into(), source.into())])?;
+    vm::run(&module, args)
+}
+
+fn atom_snippet(code: &str) -> String {
+    let code = code.trim();
+    if code.contains("fn main(") {
+        return code.to_owned();
+    }
+    let mut imports = String::new();
+    let mut body_lines = Vec::new();
+    for segment in code.split(';') {
+        let segment = segment.trim();
+        if segment.is_empty() {
+            continue;
+        }
+        if segment.starts_with("import ") {
+            imports.push_str(segment);
+            imports.push_str(";\n");
+        } else {
+            body_lines.push(format!("{segment};"));
+        }
+    }
+    if imports.is_empty() {
+        if code.contains("io.") {
+            imports.push_str("import std.io;");
+        }
+        if code.contains("args.") {
+            imports.push_str("import std.args;");
+        }
+        if code.contains("process.") {
+            imports.push_str("import std.process;");
+        }
+    }
+    let body_code = body_lines.join("\n");
+    let terminates = body_code.contains("return ") || body_code.contains("return;");
+    let body = if terminates || body_code.is_empty() {
+        if body_code.is_empty() && !imports.is_empty() {
+            "return 0;".to_owned()
+        } else {
+            body_code
+        }
+    } else {
+        format!("{body_code}\nreturn 0;")
+    };
+    format!("{imports}\nfn main() -> i32 {{\n{body}\n}}")
+}
+
+fn looks_like_atom(code: &str) -> bool {
+    code.contains("import ")
+        || code.contains("fn ")
+        || code.contains("let ")
+        || code.contains("struct ")
+        || code.contains("enum ")
+        || code.contains("if ")
+        || code.contains("while ")
+        || code.contains("loop ")
+        || code.contains("return ")
+        || code.contains("io.")
+        || code.contains("math.")
+        || code.contains("strings.")
+        || code.contains("process.")
+        || code.contains("args.")
+        || code.contains('{')
+        || code.contains('}')
+        || code.contains(';')
+}
+
+pub fn atom() -> Result<i32, String> {
+    let args: Vec<String> = env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("-c") => {
+            let code = args.get(1).ok_or("atom -c requires source code")?;
+            if looks_like_atom(code) {
+                execute_atom_source(&atom_snippet(code), &[])
+            } else {
+                run_shell(vec![code.clone()])
+            }
+        }
+        Some("-h" | "--help") => {
+            println!("Atom interactive shell\n\nUsage:");
+            println!("  atom                         Start the Atom shell");
+            println!("  atom -c CODE                 Execute one Atom snippet");
+            println!("  atom FILE.atom [ARG...]      Run an Atom source file");
+            Ok(0)
+        }
+        Some(_) if args[0].starts_with('-') => Err(format!("unknown atom option '{}'", args[0])),
+        Some(file) => {
+            let paths = vec![Path::new(file).to_path_buf()];
+            let sources = project::load(&paths)?;
+            let module = frontend::compile(&sources)?;
+            vm::run(&module, &args[1..])
+        }
+        None => {
+            let stdin = io::stdin();
+            let mut stdout = io::stdout();
+            let mut input = stdin.lock();
+            println!("Atom {}", env!("BRAM_VERSION"));
+            print_prompt();
+            stdout.flush().ok();
+            let mut line = String::new();
+            while input
+                .read_line(&mut line)
+                .map_err(|error| error.to_string())?
+                != 0
+            {
+                let code = line.trim();
+                if matches!(code, ".exit" | "exit") {
+                    break;
+                }
+                if !code.is_empty() {
+                    if looks_like_atom(code) {
+                        match execute_atom_source(&atom_snippet(code), &[]) {
+                            Ok(code) if code == 0 => {}
+                            Ok(code) => eprintln!("Atom exited with status {code}"),
+                            Err(error) => eprintln!("atom: {error}"),
+                        }
+                    } else if let Err(error) = run_shell(vec![code.to_owned()]) {
+                        eprintln!("atom: {error}");
+                    }
+                }
+                line.clear();
+                print_prompt();
+                stdout.flush().ok();
+            }
+            Ok(0)
+        }
+    }
+}
+
+fn print_prompt() {
+    print!(">>> ");
+}
 
 pub fn run() -> Result<i32, String> {
     let mut args = env::args_os()
@@ -42,6 +194,9 @@ pub fn run() -> Result<i32, String> {
         }
         print!("{}", completion::script(&shell)?);
         return Ok(0);
+    }
+    if matches!(command.as_str(), "shell" | "sh") {
+        return run_shell(args.collect());
     }
     if command == "help" {
         if let Some(name) = args.next() {

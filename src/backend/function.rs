@@ -213,11 +213,7 @@ pub(super) fn emit(
                                 let command_len =
                                     b.ins().load(ptr, MemFlags::trusted(), command, 0);
                                 let command_data = b.ins().iadd_imm(command, 8);
-                                let argument = args[1];
-                                let argument_len =
-                                    b.ins().load(ptr, MemFlags::trusted(), argument, 0);
-                                let argument_data = b.ins().iadd_imm(argument, 8);
-                                args = vec![command_data, command_len, argument_data, argument_len];
+                                args = vec![command_data, command_len];
                                 "atom_std_process_shell"
                             }
                             _ => return Err(format!("unsupported import {name}")),

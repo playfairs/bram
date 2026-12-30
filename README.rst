@@ -39,6 +39,17 @@ Pass arguments after ``--`` when running a program::
 
 Both forms print each argument on its own line.
 
+Use ``bram shell`` for direct host-shell execution::
+
+   bram shell "printf 'hello from shell\\n'"
+   bram sh echo hello
+
+The ``atom`` executable is a separate Atom shell::
+
+   atom
+   atom -c 'import std.io; io.println("hello");'
+   atom examples/sum.atom
+
 Both sum executions print ``sum is ten``. The native executable uses host
 system libraries and does not require Bram. Examples also demonstrate
 modules, strings, arrays, structs and enums in ``examples/modules.atom``

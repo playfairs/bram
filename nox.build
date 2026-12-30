@@ -7,4 +7,9 @@ project "bram" {
         sources = ["src/main.rs"]
         install = true
     }
+
+    executable.rust "atom" {
+        sources = ["src/main.rs"]
+        install = true
+    }
 }

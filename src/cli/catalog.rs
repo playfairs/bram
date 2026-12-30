@@ -8,6 +8,13 @@ pub(super) struct Command {
 
 pub(super) const COMMANDS: &[Command] = &[
     Command {
+        name: "shell",
+        aliases: &["sh"],
+        usage: "bram shell [COMMAND...]",
+        description: "Run a host shell command or start an interactive shell",
+        options: &[],
+    },
+    Command {
         name: "build",
         aliases: &["compile"],
         usage: "bram build FILE [OPTIONS]",

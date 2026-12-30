@@ -37,11 +37,7 @@ pub(super) fn declare(
             vec![ptr, ptr, ptr, ptr, ptr, ptr],
             ir::types::I32,
         ),
-        (
-            "atom_std_process_shell",
-            vec![ptr, ptr, ptr, ptr],
-            ir::types::I32,
-        ),
+        ("atom_std_process_shell", vec![ptr, ptr], ir::types::I32),
     ] {
         let mut sig = obj.make_signature();
         sig.params.extend(params.into_iter().map(ir::AbiParam::new));

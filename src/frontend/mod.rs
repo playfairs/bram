@@ -75,7 +75,7 @@ pub fn compile(sources: &[(String, String)]) -> Result<Module, String> {
                     imports.insert(
                         "process.shell".into(),
                         Signature {
-                            params: vec![Type::Str, Type::Str],
+                            params: vec![Type::Str],
                             result: Type::I32,
                         },
                     );
@@ -247,9 +247,7 @@ mod tests {
         }
         .parse()
         .unwrap();
-        let Some(body) = &funcs[0].body else {
-            panic!()
-        };
+        let Some(body) = &funcs[0].body else { panic!() };
         let Stmt::Ret(Some(Expr::Bin(Op::Add, _, rhs))) = &body[0] else {
             panic!()
         };

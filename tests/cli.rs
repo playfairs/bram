@@ -439,3 +439,58 @@ fn prints_version_from_version_file() {
         format!("Bram {}", include_str!("../VERSION").trim())
     );
 }
+
+#[test]
+fn atom_shell_executable() {
+    let out = Command::new(env!("CARGO_BIN_EXE_atom"))
+        .args(["-c", "import std.io; io.println(\"atom shell\");"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    assert_eq!(out.stdout, b"atom shell\n");
+}
+
+#[test]
+fn atom_shell_runs_host_commands_and_import_only_snippets() {
+    let out = Command::new(env!("CARGO_BIN_EXE_atom"))
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    // Feed a shell command and an import-only Atom line through the REPL.
+    let mut child = out;
+    use std::io::Write;
+    child
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(b"printf atom-repl\nimport std.io;\n.exit\n")
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("atom-repl"));
+    assert!(
+        !stdout.contains("unknown local"),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+#[test]
+fn direct_shell_command() {
+    let out = bram(&["shell".as_ref(), "printf".as_ref(), "direct-shell".as_ref()]);
+    assert!(out.status.success());
+    assert_eq!(out.stdout, b"direct-shell");
+}
+
+#[test]
+fn atom_process_shell() {
+    check_equivalence(
+        r#"import std.process; fn main() -> i32 { return process.shell("printf atom-shell"); }"#,
+        None,
+        0,
+        "atom-shell",
+    );
+}

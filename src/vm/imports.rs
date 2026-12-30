@@ -20,8 +20,8 @@ pub(super) fn imported(
         ) => Ok(Value::Int(atom_std::process_run(
             executable, argument, extra,
         ))),
-        ("process.shell", [Value::Str(command), Value::Str(argument)]) => {
-            Ok(Value::Int(atom_std::process_shell(command, argument)))
+        ("process.shell", [Value::Str(command)]) => {
+            Ok(Value::Int(atom_std::process_shell(command)))
         }
         ("io.print" | "io.println", [Value::Str(s)]) => {
             Ok(Value::Int(atom_std::print(s, name == "io.println")))

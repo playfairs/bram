@@ -27,7 +27,9 @@ pkgs.rustPlatform.buildRustPackage {
     runHook preInstall
     mkdir -p "$out/bin"
     cp build/release/bram/bram "$out/bin/bram"
+    cp build/release/bram/atom "$out/bin/atom"
     wrapProgram "$out/bin/bram" --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.stdenv.cc ]}
+    wrapProgram "$out/bin/atom" --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.stdenv.cc ]}
     mkdir -p "$out/share/zsh/site-functions" "$out/share/bash-completion/completions" "$out/share/fish/vendor_completions.d"
     "$out/bin/bram" completions zsh > "$out/share/zsh/site-functions/_bram"
     "$out/bin/bram" completions bash > "$out/share/bash-completion/completions/bram"
