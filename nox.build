@@ -1,6 +1,6 @@
 project "bram" {
-    version = "2.1.1"
-    license = "Apache-2.0"
+    version = "2.1.2" // managed by xtask, run `cargo xtask sync-version` to update this please
+    license = file("./LICENSE")
     description = "Bram, The second generation Atomic Compiler."
 
     executable.rust "bram" {
@@ -8,7 +8,7 @@ project "bram" {
         install = true
     }
 
-    executable.rust "atom" {
+    executable.rust "atom" { // Atomic Shell, not the compiler.
         sources = ["src/main.rs"]
         install = true
     }

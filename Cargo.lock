@@ -37,7 +37,7 @@ dependencies = [
 
 [[package]]
 name = "bram"
-version = "2.1.1"
+version = "2.1.2"
 dependencies = [
  "atom-air",
  "atom-atr",
@@ -394,4 +394,4 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "xtask"
-version = "2.1.1"
+version = "2.1.2"
